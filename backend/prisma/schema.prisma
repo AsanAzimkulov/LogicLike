@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Idea {
+  id        Int       @id @default(autoincrement())
+  title     String    @unique
+  createdAt DateTime  @default(now())
+  votes     Vote[]
+}
+
+model Vote {
+  id         Int      @id @default(autoincrement())
+  ideaId     Int
+  ipAddress  String
+  createdAt  DateTime @default(now())
+
+  idea       Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@unique([ipAddress, ideaId])
+  @@index([ipAddress])
+  @@index([ideaId])
+}
